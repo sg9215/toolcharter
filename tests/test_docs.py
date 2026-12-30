@@ -179,6 +179,21 @@ class PolicyTests(unittest.TestCase):
         for number in sorted(numbers):
             self.assertRegex(design, rf"\b{number}\b", number)
 
+    def test_workflow_names_are_plain_yaml_scalars(self):
+        # the workflow is read by a YAML parser: an unquoted step name with a colon inside is a
+        # mapping, and GitHub starts no job at all (the first published run failed that way)
+        workflow = read(".github/workflows/ci.yml")
+        self.assertNotIn("\t", workflow)
+        names = re.findall(r"^\s*(?:- )?name: (.+)$", workflow, re.M)
+        self.assertGreaterEqual(len(names), 9)
+        for name in names:
+            if name[0] in "\"'":
+                continue
+            with self.subTest(name=name):
+                self.assertNotIn(": ", name)
+                self.assertFalse(name.endswith(":"))
+                self.assertNotIn(name[0], "@[]{}*&!|>%`")
+
     def test_license_pins_and_examples(self):
         self.assertIn("MIT License", read("LICENSE"))
         workflow = read(".github/workflows/ci.yml")

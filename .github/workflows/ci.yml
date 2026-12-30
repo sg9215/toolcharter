@@ -61,7 +61,7 @@ jobs:
           test "$status" -eq 1
           grep -q 'TC-407' /tmp/toolcharter-diff.json
           grep -q 'TC-404' /tmp/toolcharter-diff.json
-      - name: Pin workflow: an unchanged export diffs clean against its census, a moved fingerprint exits 1
+      - name: "Pin workflow: an unchanged export diffs clean against its census, a moved fingerprint exits 1"
         run: |
           python3 -I toolcharter.py audit examples/mcp/weather.approved.json \
             -f json --out /tmp/toolcharter-census.json

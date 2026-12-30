@@ -22,12 +22,12 @@ unbounded run.
 
 | Command | Result |
 | :- | :- |
-| `uv run --no-project --python 3.10 python -m unittest discover -s tests -t tests` | 181 tests, OK |
-| same on 3.11 | 181 tests, OK |
-| same on 3.12 | 181 tests, OK |
-| same on 3.13 | 181 tests, OK |
+| `uv run --no-project --python 3.10 python -m unittest discover -s tests -t tests` | 182 tests, OK |
+| same on 3.11 | 182 tests, OK |
+| same on 3.12 | 182 tests, OK |
+| same on 3.13 | 182 tests, OK |
 | `uv run --no-project --with pyflakes pyflakes toolcharter.py tests/*.py` | no output (clean) |
-| every step of `.github/workflows/ci.yml` replayed locally | all passed (see below) |
+| every step of `.github/workflows/ci.yml` replayed locally; the workflow parsed as YAML | all passed (see below); the first published commit carried an unquoted step name with a colon inside, which made GitHub start no job: fixed in the next commit and guarded by a test |
 | Skill Foundry preflight | 24 checks, 17 passed, 7 reported (33 items); each reviewed below |
 | the 154 case files and 17 diff pairs of the first review, re-run on the fixed engine | 114 audits and diffs: 83 exit 1, 31 exit 0; 9 refusals; no exit 3 |
 | the 329 case files of the second review, re-run on the fixed engine | 279 audits and diffs: 106 CRITICAL, 78 REVIEW, 95 exit 0; 26 refusals; no exit 3 |
@@ -37,7 +37,7 @@ unbounded run.
 
 ### The suite
 
-181 tests in ten modules, standard-library `unittest` only:
+182 tests in ten modules, standard-library `unittest` only:
 
 - `test_engine.py` (44): every input format, one fingerprint per tool across
   formats, inventory rows, name rules and portability, schema rules,
@@ -72,7 +72,8 @@ unbounded run.
   written with letters the regex engine equates to ASCII letters is found in
   a base64 payload; every regex-equality the word check relies on is
   asserted.
-- `test_docs.py` (11): frontmatter, the code table against the reference,
+- `test_docs.py` (12): frontmatter, the code table against the reference, the workflow's step
+  names as plain YAML scalars,
   every README command executed as documented, the transcript against the
   real output, the test count, the pinned actions, CI matrix and examples.
 

@@ -210,7 +210,7 @@ to tune, not a standard.
 ## Testing instructions
 
 ```bash
-python3 -m unittest discover -s tests -t tests   # 181 tests, standard library only
+python3 -m unittest discover -s tests -t tests   # 182 tests, standard library only
 python3 -I toolcharter.py audit examples/lean.json
 python3 -I toolcharter.py diff examples/mcp/weather.approved.json examples/mcp/weather.updated.json
 ```

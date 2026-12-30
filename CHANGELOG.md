@@ -24,7 +24,7 @@ Initial release.
   what changed (including a field outside the audited contract that changed).
 - Exit codes 0 clean or information only / 1 findings at the `--fail-on` level
   or above / 2 refused or usage / 3 internal; refusals never print a report.
-- Examples replayed in CI; 181 tests (one regression test per bug found and
+- Examples replayed in CI; 182 tests (one regression test per bug found and
   one per finding of the three independent reviews, and one sample per
   alternative and first branch of every gated pattern); independent review
   record, security test report and release gates.
