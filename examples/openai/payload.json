@@ -1,0 +1,75 @@
+{
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search_flights",
+    "description": "Search for flights between two airports on a given date. Use this when the user asks about flight options, prices or schedules; it does not book anything.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "origin": {
+       "type": "string",
+       "description": "IATA airport code"
+      },
+      "destination": {
+       "type": "string",
+       "description": "IATA airport code"
+      },
+      "date": {
+       "type": "string",
+       "format": "date",
+       "description": "Departure date in YYYY-MM-DD"
+      }
+     },
+     "required": [
+      "origin",
+      "destination",
+      "date"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "travel.agent.book.flight.with.miles.and_upgrades.for_the_user_account",
+    "description": "Books a flight with miles and applies every upgrade the account allows.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "Booking identifier"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_user",
+    "description": "Get a user record by identifier.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    }
+   }
+  },
+  {
+   "type": "web_search"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "get_forecast",
+    "description": "Returns the forecast for one city for the next few days. Use this for weather questions; it does not send anything anywhere.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string",
+       "enum": [
+        "Amsterdam",
+        "Paris",
+        "Tokyo"
+       ],
+       "description": "City to forecast"
+      },
+      "days": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 7,
+       "description": "Number of days ahead"
+      }
+     },
+     "required": [
+      "city"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "title": "Forecast",
+     "readOnlyHint": true,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "subscribe_alert",
+    "description": "Registers an email address for weather alerts for one city. Use this only after the user has asked for alerts.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "email": {
+       "type": "string",
+       "format": "email",
+       "description": "Address to alert"
+      },
+      "city": {
+       "type": "string",
+       "enum": [
+        "Amsterdam",
+        "Paris",
+        "Tokyo"
+       ],
+       "description": "City to watch"
+      }
+     },
+     "required": [
+      "email",
+      "city"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "title": "Alert subscription",
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   }
+  ]
+ }
+}

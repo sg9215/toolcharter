@@ -1,0 +1,80 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "get_exchange_rate",
+    "description": "Returns the exchange rate between two currencies as of today, or of a given past date. Use this for currency questions; it does not move money.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "base": {
+       "type": "string",
+       "enum": [
+        "EUR",
+        "USD",
+        "GBP",
+        "JPY"
+       ],
+       "description": "Currency to convert from"
+      },
+      "quote": {
+       "type": "string",
+       "enum": [
+        "EUR",
+        "USD",
+        "GBP",
+        "JPY"
+       ],
+       "description": "Currency to convert to"
+      },
+      "date": {
+       "type": "string",
+       "format": "date",
+       "description": "Rate date in YYYY-MM-DD; defaults to today"
+      }
+     },
+     "required": [
+      "base",
+      "quote"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "title": "Exchange rate",
+     "readOnlyHint": true,
+     "idempotentHint": false,
+     "openWorldHint": true
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "rate": {
+       "type": "number"
+      },
+      "date": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "rate",
+      "date"
+     ]
+    }
+   },
+   {
+    "name": "list_supported_currencies",
+    "description": "Lists the currencies this server knows, with their three-letter codes and names. Use this before get_exchange_rate when a code is unclear.",
+    "inputSchema": {
+     "type": "object",
+     "additionalProperties": false
+    },
+    "annotations": {
+     "title": "Supported currencies",
+     "readOnlyHint": true
+    }
+   }
+  ]
+ }
+}
