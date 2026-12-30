@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Engine selfcheck
+        run: python3 -I toolcharter.py --version
+      - name: Unit, adversarial, diff, CLI and documentation tests
+        run: python3 -m unittest discover -s tests -t tests -v
+
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Lean example is CLEAN and exits 0
+        run: python3 -I toolcharter.py audit examples/lean.json
+      - name: Poisoned example is CRITICAL and exits 1
+        run: |
+          set +e
+          python3 -I toolcharter.py audit examples/mcp/filesystem.poisoned.json \
+            -f json --out /tmp/toolcharter-report.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -q '"verdict": "CRITICAL"' /tmp/toolcharter-report.json
+      - name: OpenAI payload is REVIEW (name portability) and exits 1
+        run: |
+          set +e
+          python3 -I toolcharter.py audit examples/openai/payload.json -f json --out /tmp/toolcharter-payload.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -q 'TC-106' /tmp/toolcharter-payload.json
+      - name: Rug-pull diff is CRITICAL and exits 1
+        run: |
+          set +e
+          python3 -I toolcharter.py diff examples/mcp/weather.approved.json \
+            examples/mcp/weather.updated.json -f json --out /tmp/toolcharter-diff.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -q 'TC-407' /tmp/toolcharter-diff.json
+          grep -q 'TC-404' /tmp/toolcharter-diff.json
+      - name: "Pin workflow: an unchanged export diffs clean against its census, a moved fingerprint exits 1"
+        run: |
+          python3 -I toolcharter.py audit examples/mcp/weather.approved.json \
+            -f json --out /tmp/toolcharter-census.json
+          python3 -I toolcharter.py diff /tmp/toolcharter-census.json examples/mcp/weather.approved.json
+          set +e
+          python3 -I toolcharter.py diff /tmp/toolcharter-census.json examples/mcp/weather.updated.json \
+            -f json --out /tmp/toolcharter-pin-diff.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -q 'TC-410' /tmp/toolcharter-pin-diff.json
+      - name: Reports are deterministic (two runs agree byte for byte)
+        run: |
+          set +e   # the engine exits 1 when it reports findings, as it should
+          python3 -I toolcharter.py audit examples/mcp/filesystem.poisoned.json \
+            -f json --out /tmp/toolcharter-first.json
+          first=$?
+          python3 -I toolcharter.py audit examples/mcp/filesystem.poisoned.json \
+            -f json --out /tmp/toolcharter-second.json
+          second=$?
+          set -e
+          test "$first" -eq 1 && test "$second" -eq 1
+          cmp /tmp/toolcharter-first.json /tmp/toolcharter-second.json
